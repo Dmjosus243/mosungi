@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wewa_express",
+      "front_man": "wewa_accueil",
+      "aliases": [
+        "wewa_express",
+        "wewa_accueil"
+      ],
+      "url": "wewa_express"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Wewa Express, livraison à moto</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Service de démonstration : tarifs de livraison à moto dans Kinshasa.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="lang"><button data-lang="fr" lang="fr">Français</button><button data-lang="en" lang="en">English</button></div>
+    <div class="hero">
+      <div>
+        <h1>Wewa Express</h1>
+        <p data-t="tagline"></p>
+        <div class="fare">
+          <label><span data-t="to"></span><select id="commune"></select></label>
+          <p class="big"><strong id="fee"></strong><span id="time"></span></p>
+          <p><span data-t="from"></span>. <span data-t="pay"></span></p>
+        </div>
+      </div>
+      <svg viewBox="0 0 440 300" aria-hidden="true">
+        <path d="M0 262h440" stroke="#ff7a2f" stroke-width="10"/><path d="M10 120h70M0 160h54M24 200h40" stroke="#7fd1c0" stroke-width="8" stroke-linecap="round"/>
+        <g fill="none" stroke="#06382f" stroke-width="14"><circle cx="138" cy="216" r="40"/><circle cx="350" cy="216" r="40"/></g><g fill="#fff"><circle cx="138" cy="216" r="12"/><circle cx="350" cy="216" r="12"/></g>
+        <path d="M138 216l54-10 74 10 40-68" stroke="#06382f" stroke-width="12" fill="none" stroke-linejoin="round"/><path d="M350 216L306 108l-26-8" stroke="#06382f" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M172 158h92l38-26 12 30-52 40h-68z" fill="#ff7a2f"/><path d="M108 144h126q0 16-16 16H124q-16 0-16-16z" fill="#06382f"/><circle cx="324" cy="140" r="13" fill="#ffe7a8"/>
+        <rect x="82" y="62" width="86" height="80" rx="8" fill="#fff"/><path d="M82 92h86M125 62v80" stroke="#7fd1c0" stroke-width="8"/>
+        <path d="M206 146q-8-60 24-74 26 2 24 40l-10 36z" fill="#ffd05c"/><path d="M236 86l34 30 24-10" stroke="#ffd05c" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 144l38 14-8 46" stroke="#06382f" stroke-width="20" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="240" cy="44" r="27" fill="#7a4526"/><path d="M211 46a30 30 0 0160-6l-24 4v10z" fill="#ff7a2f"/>
+      </svg>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section><h2 data-t="all"></h2><ul id="fares"></ul></section>
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading" data-t="ask"></h2><p data-t="askSub"></p>
+    <p id="assistant-status" role="status">…</p>
+    <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
+    <p class="assistant-note" data-t="askNote"></p>
+  </section>
+</main>
+<footer><p class="wrap" data-t="demo"></p></footer>
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</body>
+</html>

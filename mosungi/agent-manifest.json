@@ -1,0 +1,82 @@
+{
+  "brand": "Mosungi",
+  "networks": [
+    {
+      "name": "mosungi",
+      "front_man": "accueil",
+      "hocon": "./mosungi.network.json",
+      "description": "Dites ce que vous voulez cuisiner et votre budget : je trouve les produits, remplis le panier et prépare la commande. / Tell me what you want to cook and your budget.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Je veux cuisiner du pondu et du fufu pour 6 personnes avec 25 000 FC.",
+        "Put 2 bottles of palm oil in my basket.",
+        "How much is delivery to Gombe, and how long does it take?",
+        "Order one 5 kg bag of white rice for pickup. My name is Grace.",
+        "Can I pay with mobile money or get a discount?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "mosungi",
+    "front_man": "accueil",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d3fbb"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "mosungi",
+        "front_man": "accueil",
+        "aliases": [
+          "mosungi",
+          "accueil"
+        ],
+        "url": "mosungi"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shop_state",
+      "add_to_cart",
+      "set_cart_quantities",
+      "price_list",
+      "place_demo_order"
+    ]
+  }
+}

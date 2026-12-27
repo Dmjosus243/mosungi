@@ -1,0 +1,75 @@
+{
+  "brand": "Wewa Express",
+  "networks": [
+    {
+      "name": "wewa_express",
+      "front_man": "wewa_accueil",
+      "hocon": "./wewa_express.network.json",
+      "description": "Demandez le prix et la durée d'une livraison à moto depuis Lemba. / Ask for the fare and time of a motorbike delivery from Lemba.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Combien coûte une livraison à Gombe ?",
+        "How long does a delivery to Masina take?",
+        "Which communes cost the least?",
+        "Can you track my parcel?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wewa_express",
+    "front_man": "wewa_accueil",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0a6b5a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wewa_express",
+        "front_man": "wewa_accueil",
+        "aliases": [
+          "wewa_express",
+          "wewa_accueil"
+        ],
+        "url": "wewa_express"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_delivery_fares"
+    ]
+  }
+}

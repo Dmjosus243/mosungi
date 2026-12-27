@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mosungi, boutique d'alimentation</title>
+<meta name="claude:search" content="Site de démonstration d'une petite boutique d'alimentation à Kinshasa, en français et en anglais. On cherche des produits illustrés, on remplit un panier en francs congolais on discute avec un assistant qui propose une liste de courses, et on passe une commande fictive. Style enseigne peinte, bleu et jaune.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Boutique de démonstration : riz, fufu, pondu, huile de palme et plus.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="top wrap">
+    <p><span data-t="place"></span><span data-t="open"></span></p>
+    <div class="lang"><button data-do="lang" data-id="fr" lang="fr">Français</button><button data-do="lang" data-id="en" lang="en">English</button></div>
+  </div>
+  <div class="sign wrap"><h1>Mosungi</h1><p data-t="tagline"></p></div>
+  <div class="awning" aria-hidden="true"></div>
+</header>
+<main class="wrap">
+  <div>
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading" data-t="ask"></h2>
+    <p data-t="askSub"></p>
+    <div id="asks"></div>
+    <p id="assistant-status" role="status">…</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+      <div data-ns-slot="settings"></div>
+    </div>
+    <p class="assistant-note" data-t="askNote"></p>
+  </section>
+  <section>
+    <div class="tools"><input id="search" type="search" autocomplete="off"><div id="cats"></div></div>
+    <ul id="shelf"></ul>
+    <p id="none" data-t="none" hidden></p>
+    <p class="note" data-t="note"></p>
+  </section>
+  </div>
+  <aside id="panier">
+    <h2 data-t="cart"></h2>
+    <p id="empty" data-t="empty"></p>
+    <div id="receipt" tabindex="-1" hidden><h3 data-t="done"></h3><p id="thanks"></p><button class="add" data-do="again" data-t="again"></button></div>
+    <ul id="lines"></ul>
+    <p id="message" role="alert"></p>
+    <form id="form" novalidate hidden>
+      <p class="total"><span data-t="total"></span><strong id="total"></strong></p>
+      <label><span data-t="name"></span><input id="customer" name="customerName" autocomplete="name" maxlength="80"></label>
+      <fieldset><legend data-t="how"></legend>
+        <label><input type="radio" name="fulfillment" value="pickup" checked><span data-t="pickup"></span></label>
+        <label><input type="radio" name="fulfillment" value="delivery"><span data-t="delivery"></span></label>
+      </fieldset>
+      <div id="where" hidden>
+        <label><span data-t="commune"></span><select id="commune" name="commune"></select></label>
+        <label><span data-t="address"></span><input id="address" name="address" maxlength="200" aria-describedby="hint"></label>
+        <p id="hint" data-t="addressHint"></p><p><span data-t="fee"></span> <a id="partner" data-t="partner"></a></p>
+      </div>
+      <button class="go" data-t="order"></button>
+      <button type="button" class="clear" data-do="clear" data-t="clear"></button>
+    </form>
+  </aside>
+</main>
+<footer><p class="wrap" data-t="demo"></p></footer>
+<a id="bar" href="#panier" hidden><span id="bar-count"></span><b data-t="see"></b><span id="bar-total"></span></a>
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</body>
+</html>

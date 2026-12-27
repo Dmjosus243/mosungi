@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "wewa_express"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
