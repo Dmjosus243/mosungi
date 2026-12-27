@@ -3,6 +3,7 @@
 // agents IA appelleront exactement les mêmes : une seule version des règles.
 import { PRODUCTS, SHOP, COMMUNES } from "./products.js";
 import { ART } from "./art.js";
+import { RECIPES } from "./recipes.js";
 
 const TEXT = {
   fr: {
@@ -18,7 +19,12 @@ const TEXT = {
     done: "Commande enregistrée", thanks: (o) => `Merci ${o.name}. Numéro ${o.number}, à payer à la réception.`, again: "Nouvelle commande", see: "Voir le panier",
     less: "Retirer un", more: "Ajouter un", items: (n) => `${n} article${n > 1 ? "s" : ""}`, note: "Prix et stocks d'exemple.",
     eUnknown: "Ce produit n'existe pas.", eQty: "La quantité doit être un nombre entier.", eStock: (p, n) => n ? `Il ne reste que ${n} × ${p}.` : `${p} est épuisé.`,
-    eEmpty: "Le panier est vide.", eTwice: "Un produit est listé deux fois.", eName: "Indiquez votre nom.", eHow: "Choisissez le retrait ou la livraison.", eCommune: "Choisissez votre commune.", eAddress: "Indiquez une adresse ou un repère.", eStale: "Le panier a changé. Vérifiez-le avant de commander.",
+    eEmpty: "Le panier est vide.", eTwice: "Un produit est listé deux fois.", eLimit: (n) => `Refusé : l'assistant ne peut pas dépasser ${n} de produits. Seul le visiteur peut changer cette limite, dans la page.`, eDish: "Ce plat n'est pas dans la liste.", ePlan: "Indiquez de 1 à 30 personnes et un budget en nombre entier.",
+    plan: "Votre plat, votre budget", planSub: "Sans clé d'IA. Le prix de la livraison est lu en direct sur le site de Wewa Express, puis la liste s'ajuste pour tenir dans le budget.", dish: "Plat", people: "Personnes", budget: "Budget total (FC)", planGo: "Calculer la liste", planNote: "Si vous choisissez une commune, seul son nom est envoyé à Wewa Express.",
+    planAsking: "Lecture du tarif chez Wewa Express…", planLive: (m) => `lu à l'instant chez Wewa Express, ${m} min`, planNoFare: "Wewa Express ne répond pas : le total est sans la livraison.", planLeft: (n) => `Dans le budget, il reste ${n}.`, planOver: (n) => `Il manque ${n} pour ce plat.`, planMore: (x) => `À trouver ailleurs : ${x}.`, planApply: "Mettre dans le panier",
+    cSwap: (a, b) => `${a} remplacé par ${b}.`, cDrop: (a) => `${a} retiré.`, cMissing: (a) => `${a} : pas assez en stock.`,
+    limit: "Limite de l'assistant (FC)", limitHint: "L'assistant ne peut pas mettre plus que ce montant dans le panier, même si on le lui demande. Vide : pas de limite.",
+    proofOk: (n) => `Montants contrôlés : ${n}.`, proofBad: (l) => `Attention, sans source : ${l}. Vérifiez sur la page.`, proofFrom: {shop: "de la boutique", partner: "donné(s) par Wewa Express", visitor: "de votre message"}, eName: "Indiquez votre nom.", eHow: "Choisissez le retrait ou la livraison.", eCommune: "Choisissez votre commune.", eAddress: "Indiquez une adresse ou un repère.", eStale: "Le panier a changé. Vérifiez-le avant de commander.",
   },
   en: {
     tagline: "Your neighbourhood groceries, ordered in two minutes.", open: "Open 8 am to 8 pm, 7 days a week", place: "Lemba, Kinshasa",
@@ -33,7 +39,12 @@ const TEXT = {
     done: "Order recorded", thanks: (o) => `Thank you ${o.name}. Number ${o.number}, pay on receipt.`, again: "New order", see: "View basket",
     less: "Remove one", more: "Add one", items: (n) => `${n} item${n > 1 ? "s" : ""}`, note: "Sample prices and stock.",
     eUnknown: "This product does not exist.", eQty: "The quantity must be a whole number.", eStock: (p, n) => n ? `Only ${n} × ${p} left.` : `${p} is sold out.`,
-    eEmpty: "The basket is empty.", eTwice: "A product is listed twice.", eName: "Enter your name.", eHow: "Choose pickup or delivery.", eCommune: "Choose your commune.", eAddress: "Enter an address or landmark.", eStale: "The basket has changed. Check it before ordering.",
+    eEmpty: "The basket is empty.", eTwice: "A product is listed twice.", eLimit: (n) => `Refused: the assistant cannot go over ${n} of products. Only the visitor can change this limit, on the page.`, eDish: "This dish is not on the list.", ePlan: "Enter 1 to 30 people and a whole-number budget.",
+    plan: "Your dish, your budget", planSub: "No AI key needed. The delivery fare is read live from the Wewa Express site, then the list adjusts to fit the budget.", dish: "Dish", people: "People", budget: "Total budget (FC)", planGo: "Work out the list", planNote: "If you choose a commune, only its name is sent to Wewa Express.",
+    planAsking: "Reading the fare from Wewa Express…", planLive: (m) => `read just now from Wewa Express, ${m} min`, planNoFare: "Wewa Express is not answering: the total leaves out delivery.", planLeft: (n) => `Within budget, ${n} left.`, planOver: (n) => `${n} short for this dish.`, planMore: (x) => `To find elsewhere: ${x}.`, planApply: "Put in the basket",
+    cSwap: (a, b) => `${a} replaced with ${b}.`, cDrop: (a) => `${a} left out.`, cMissing: (a) => `${a}: not enough in stock.`,
+    limit: "Assistant's limit (FC)", limitHint: "The assistant cannot put more than this in the basket, even if asked to. Empty: no limit.",
+    proofOk: (n) => `Amounts checked: ${n}.`, proofBad: (l) => `Careful, no source for: ${l}. Check on the page.`, proofFrom: {shop: "from the shop", partner: "given by Wewa Express", visitor: "from your message"}, eName: "Enter your name.", eHow: "Choose pickup or delivery.", eCommune: "Choose your commune.", eAddress: "Enter an address or landmark.", eStale: "The basket has changed. Check it before ordering.",
   },
 };
 
@@ -55,19 +66,29 @@ export class ShopPage {
     this.version = 0;
     this.orders = 0;
     this.lastOrder = null;
+    this.limit = null; // le plafond de l'assistant, fixé par le visiteur
+    this.agent = false; // vrai pendant une opération demandée par un agent
     this.onChange = () => {};
   }
 
   get t() { return TEXT[this.lang]; }
   label(p) { return p[this.lang]; }
+  size(p) { return this.lang === "en" && p.sizeEn || p.size; }
   stock(p) { return p.stock - (this.sold.get(p.id) || 0); }
   refuse(reason, field) { return {ok: false, reason, field}; }
   catalogIds() { return PRODUCTS.map((p) => p.id); }
 
+  /** Exécute une opération au nom d'un agent : le plafond du visiteur s'applique. */
+  byAgent(run) {
+    this.agent = true;
+    try { return run(); } finally { this.agent = false; }
+  }
+  overLimit(total) { return this.agent && this.limit !== null && total > this.limit; }
+
   lines() {
     return [...this.cart].map(([id, quantity]) => {
       const p = find(id);
-      return {id, name: this.label(p), size: p.size, quantity, unitPrice: p.price, lineTotal: p.price * quantity};
+      return {id, name: this.label(p), size: this.size(p), quantity, unitPrice: p.price, lineTotal: p.price * quantity};
     });
   }
 
@@ -82,6 +103,8 @@ export class ShopPage {
       now: new Date().toString(),
       products: PRODUCTS.map((p) => ({id: p.id, french: p.fr, english: p.en, lingala: p.ln, size: p.size, price: p.price, inStock: this.stock(p), category: p.cat})),
       cart: this.cartState(),
+      assistantLimit: this.limit,
+      plannedDishes: RECIPES.map((r) => ({id: r.id, french: r.fr, english: r.en})),
       deliveryCommunes: [...COMMUNES],
       delivery: {partner: SHOP.partner.name, link: SHOP.partner.url, note: "Delivery is a separate service. Its fee is paid to the partner and is not in the basket total."},
       lastOrder: this.publicOrder(),
@@ -97,7 +120,7 @@ export class ShopPage {
   }
 
   /** Calcule une liste d'achats sans toucher au panier. */
-  priceList(items, budget) {
+  priceList(items, budget, deliveryFee = 0) {
     const seen = new Set(), lines = [], problems = [];
     for (const {id, quantity} of items) {
       const p = find(id);
@@ -106,14 +129,54 @@ export class ShopPage {
       seen.add(id);
       if (!Number.isInteger(quantity) || quantity < 1) return this.refuse(this.t.eQty, "quantity");
       if (quantity > this.stock(p)) problems.push(this.t.eStock(this.label(p), this.stock(p)));
-      lines.push({id, name: this.label(p), size: p.size, quantity, unitPrice: p.price, lineTotal: p.price * quantity});
+      lines.push({id, name: this.label(p), size: this.size(p), quantity, unitPrice: p.price, lineTotal: p.price * quantity});
     }
     const total = lines.reduce((s, l) => s + l.lineTotal, 0);
-    return {ok: !problems.length, reason: problems.join(" ") || undefined, lines, total, currency: SHOP.currency, ...(budget === undefined ? {} : {budget, withinBudget: total <= budget, left: budget - total})};
+    return {ok: !problems.length, reason: problems.join(" ") || undefined, lines, total, currency: SHOP.currency, ...(budget === undefined ? {} : {budget, withinBudget: total + deliveryFee <= budget, left: budget - total - deliveryFee}), ...(deliveryFee ? {deliveryFee, totalWithDelivery: total + deliveryFee} : {})};
+  }
+
+  /**
+   * Compose la liste d'un plat pour tenir dans un budget, livraison comprise.
+   * L'ordre est fixe : d'abord les remplaçants moins chers, puis on retire le facultatif.
+   */
+  planMeal({dish, people, budget, deliveryFee = 0}) {
+    const recipe = RECIPES.find((r) => r.id === dish), t = this.t;
+    if (!recipe) return this.refuse(t.eDish, "dish");
+    if (!Number.isInteger(people) || people < 1 || people > 30 || !Number.isInteger(budget) || budget < 0) return this.refuse(t.ePlan, "people");
+    const changes = [], name = (id) => this.label(find(id));
+    const line = (id, per) => ({id, quantity: Math.ceil(per * people - 1e-9)});
+    const fits = (l) => l.quantity <= this.stock(find(l.id));
+    const cost = (l) => l.quantity * find(l.id).price;
+    let list = recipe.items.map((i) => ({...i, ...line(i.id, i.per)})), complete = true;
+    const total = () => list.reduce((s, l) => s + cost(l), 0);
+    const swap = (l) => {
+      const other = {...line(l.swap, l.per), per: l.per, optional: l.optional, from: l.id};
+      changes.push(t.cSwap(name(l.id), name(l.swap)));
+      list = list.map((x) => (x === l ? other : x));
+    };
+    const drop = (l, why) => {
+      // Un remplaçant retiré à son tour : on ne parle que du produit d'origine.
+      if (l.from) changes.splice(changes.indexOf(t.cSwap(name(l.from), name(l.id))), 1);
+      changes.push(why(name(l.from || l.id))); 
+      list = list.filter((x) => x !== l);
+    };
+    for (const l of [...list]) {
+      if (fits(l)) continue;
+      if (l.swap && fits(line(l.swap, l.per))) swap(l);
+      else { if (!l.optional) complete = false; drop(l, t.cMissing); }
+    }
+    for (const l of [...list]) {
+      const other = l.swap && line(l.swap, l.per);
+      if (total() + deliveryFee > budget && other && fits(other) && cost(other) < cost(l)) swap(l);
+    }
+    for (const l of [...list].reverse()) if (total() + deliveryFee > budget && l.optional) drop(l, t.cDrop);
+    const priced = this.priceList(list.map(({id, quantity}) => ({id, quantity})), budget, deliveryFee);
+    return {...priced, ok: complete, reason: complete ? undefined : changes.join(" "), dish, people, deliveryFee, totalWithDelivery: priced.total + deliveryFee, changes, notSoldHere: recipe.more[this.lang]};
   }
 
   setQuantities(items) {
     const next = new Map(this.cart);
+    if (new Set(items.map((i) => i.id)).size !== items.length) return this.refuse(this.t.eTwice, "items");
     for (const {id, quantity} of items) {
       const p = find(id);
       if (!p) return this.refuse(this.t.eUnknown, "id");
@@ -121,6 +184,8 @@ export class ShopPage {
       if (quantity > this.stock(p)) return this.refuse(this.t.eStock(this.label(p), this.stock(p)), "quantity");
       if (quantity) next.set(id, quantity); else next.delete(id);
     }
+    const total = [...next].reduce((s, [id, n]) => s + find(id).price * n, 0);
+    if (this.overLimit(total) && total > this.cartState().total) return this.refuse(this.t.eLimit(money(this.limit)), "limit");
     this.cart = next;
     this.version += 1;
     this.onChange();
@@ -142,6 +207,7 @@ export class ShopPage {
     if (fulfillment === "delivery" && !COMMUNES.includes(commune)) return this.refuse(this.t.eCommune, "commune");
     if (fulfillment === "delivery" && !where) return this.refuse(this.t.eAddress, "address");
     const {items, total, currency} = this.cartState();
+    if (this.overLimit(total)) return this.refuse(this.t.eLimit(money(this.limit)), "limit");
     return {ok: true, name, fulfillment, commune: fulfillment === "delivery" ? commune : null, address: fulfillment === "delivery" ? where : null, items, total, currency};
   }
 
@@ -180,13 +246,16 @@ class View {
   }
 
   save() {
-    try { localStorage.setItem("mosungi", JSON.stringify({lang: this.page.lang, cart: [...this.page.cart]})); } catch { /* sans mémoire, la page marche quand même */ }
+    try { localStorage.setItem("mosungi", JSON.stringify({lang: this.page.lang, limit: this.page.limit, cart: [...this.page.cart]})); } catch { /* sans mémoire, la page marche quand même */ }
   }
 
   restore() {
+    // Première visite : la langue du navigateur. Ensuite, celle que le visiteur a choisie.
+    this.page.lang = /^fr/i.test(navigator.language || "") ? "fr" : "en";
     try {
       const old = JSON.parse(localStorage.getItem("mosungi")) || {};
       if (TEXT[old.lang]) this.page.lang = old.lang;
+      if (Number.isInteger(old.limit) && old.limit >= 0) this.page.limit = old.limit;
       for (const [id, quantity] of old.cart || []) this.page.setQuantities([{id, quantity}]);
     } catch { /* rien à reprendre */ }
   }
@@ -205,6 +274,8 @@ class View {
       if (what === "lang") { this.page.lang = id; this.save(); this.translate(); }
     });
     this.$("search").addEventListener("input", (e) => { this.query = e.target.value; this.drawShelf(); });
+    this.$("limit").value = this.page.limit ?? "";
+    this.$("limit").addEventListener("input", (e) => { this.page.limit = e.target.value === "" || !(e.target.valueAsNumber >= 0) ? null : Math.floor(e.target.valueAsNumber); this.save(); });
     this.$("form").addEventListener("change", () => this.drawDelivery());
     this.$("form").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -233,6 +304,7 @@ class View {
     this.$("asks").innerHTML = ASKS[this.page.lang].map((q) => `<button data-do="ask">${q}</button>`).join("");
     this.draw();
     this.drawDelivery();
+    document.dispatchEvent(new Event("mosungi:lang"));
   }
 
   draw() {
@@ -252,7 +324,7 @@ class View {
     this.$("shelf").innerHTML = list.map((p) => {
       const left = page.stock(p), n = page.cart.get(p.id) || 0, name = page.label(p);
       const act = !left ? `<span class="out">${t.out}</span>` : n ? this.stepper(p.id, n, name, n >= left) : `<button class="add" data-do="add" data-id="${p.id}" aria-label="${t.add} : ${name}">${t.add}</button>`;
-      return `<li class="${left ? "" : "gone"}"><div class="art" style="background:${p.bg}">${ART[p.art]}${left && left < 5 ? `<em>${t.left(left)}</em>` : ""}</div><h3>${name}</h3><p><span lang="ln">${p.ln}</span>, ${page.lang === "en" && p.sizeEn || p.size}</p><div class="buy"><strong>${money(p.price)}</strong>${act}</div></li>`;
+      return `<li class="${left ? "" : "gone"}"><div class="art" style="background:${p.bg}">${ART[p.art]}${left && left < 5 ? `<em>${t.left(left)}</em>` : ""}</div><h3>${name}</h3><p><span lang="ln">${p.ln}</span>, ${page.size(p)}</p><div class="buy"><strong>${money(p.price)}</strong>${act}</div></li>`;
     }).join("");
   }
 

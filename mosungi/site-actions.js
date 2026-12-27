@@ -2,6 +2,11 @@
 // Chacune appelle la même méthode de App.page que les boutons de la page.
 import { App } from "./script.js";
 import { COMMUNES } from "./products.js";
+import { RECIPES } from "./recipes.js";
+import { Proof } from "./proof.js";
+
+/** Les nombres rendus aux agents, pour contrôler ensuite leurs réponses (proof.js). */
+export const proof = new Proof();
 
 const page = App.page;
 const none = {type: "object", properties: {}, additionalProperties: false};
@@ -10,6 +15,8 @@ const list = (min) => ({
   type: "array", minItems: 1, maxItems: page.catalogIds().length,
   items: {type: "object", additionalProperties: false, required: ["id", "quantity"], properties: {id, quantity: {type: "integer", minimum: min, maximum: 99}}},
 });
+
+const deliveryFee = {type: "integer", minimum: 0, description: "The delivery fee the partner gave, in FC, when the budget must also cover delivery."};
 
 const ACTIONS = [
   {
@@ -20,10 +27,17 @@ const ACTIONS = [
   },
   {
     name: "price_list",
-    description: "Compute the exact total of a shopping list without changing the basket, and check the stock and the budget. Returns each line, the total, and withinBudget and left when a budget is given, or ok false with a reason. Use ids from website_get_shop_state.",
+    description: "Compute the exact total of a shopping list without changing the basket, and check the stock and the budget. Returns each line, the total, the total with delivery when a fee is given, and withinBudget and left when a budget is given, or ok false with a reason. Use ids from website_get_shop_state.",
     effect: "read",
-    inputSchema: {type: "object", additionalProperties: false, required: ["items"], properties: {items: list(1), budget: {type: "integer", minimum: 0, description: "The visitor's budget in FC, if they gave one."}}},
-    execute: ({items, budget}) => page.priceList(items, budget),
+    inputSchema: {type: "object", additionalProperties: false, required: ["items"], properties: {items: list(1), budget: {type: "integer", minimum: 0, description: "The visitor's budget in FC, if they gave one."}, deliveryFee}},
+    execute: ({items, budget, deliveryFee: fee}) => page.priceList(items, budget, fee),
+  },
+  {
+    name: "plan_meal",
+    description: "Work out the shopping list of one of the shop's planned dishes for a number of people, within a budget that also covers the delivery fee. Swaps or leaves out products to fit, and lists each change. Changes nothing in the basket. Returns lines, totals, withinBudget, left, changes and notSoldHere, or ok false with a reason.",
+    effect: "read",
+    inputSchema: {type: "object", additionalProperties: false, required: ["dish", "people", "budget"], properties: {dish: {type: "string", enum: RECIPES.map((r) => r.id), description: "Dish id from plannedDishes in website_get_shop_state."}, people: {type: "integer", minimum: 1, maximum: 30}, budget: {type: "integer", minimum: 0, description: "The visitor's budget in FC."}, deliveryFee}},
+    execute: (args) => page.planMeal(args),
   },
   {
     name: "add_to_cart",
@@ -57,4 +71,6 @@ const ACTIONS = [
   },
 ];
 
-export const registerActions = (actions) => ACTIONS.forEach((a) => actions.register(a));
+export const registerActions = (actions) => ACTIONS.forEach((a) => actions.register({
+  ...a, execute: (args) => proof.recordCall(args, page.byAgent(() => a.execute(args))),
+}));

@@ -10,7 +10,7 @@
         "agentified-website"
       ],
       "sample_queries": [
-        "Je veux cuisiner du pondu et du fufu pour 6 personnes avec 25 000 FC.",
+        "Pondu and fufu for 6 people, delivered to Gombe, 25 000 FC in all.",
         "Put 2 bottles of palm oil in my basket.",
         "How much is delivery to Gombe, and how long does it take?",
         "Order one 5 kg bag of white rice for pickup. My name is Grace.",
@@ -76,6 +76,7 @@
       "add_to_cart",
       "set_cart_quantities",
       "price_list",
+      "plan_meal",
       "place_demo_order"
     ]
   }

@@ -2,6 +2,7 @@
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
 import { App, money } from "./script.js";
+import { proof } from "./site-actions.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -51,10 +52,13 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      booted.engine.trace.addEventListener("event", (e) => AssistantMount.watch(e.detail, booted.engine.top?.network));
       const needsKey = AssistantMount.needsKey(booted.engine);
-      status.textContent = needsKey
+      const say = () => { status.textContent = needsKey
         ? (App.page.lang === "en" ? "Assistant needs your AI provider key. Add it in AI model settings below." : "L'assistant a besoin d'une clé d'IA. Ajoutez-la dans « AI model settings », sous la conversation.")
-        : (App.page.lang === "en" ? "Assistant connected to this page." : "L'assistant est prêt.");
+        : (App.page.lang === "en" ? "Assistant connected to this page." : "L'assistant est prêt."); };
+      say();
+      document.addEventListener("mosungi:lang", say);
       if (!needsKey) {
         AssistantMount.greet();
       }
@@ -65,6 +69,40 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * Check the FC amounts of each answer against what the tools really returned.
+   *
+   * :param event: One event of the runtime's trace.
+   * :param network: This site's agent network.
+   */
+  static watch(event, network) {
+    const box = document.querySelector("#proof");
+    if (event.kind === "run" && event.phase === "start") {
+      box.textContent = "";
+      proof.recordVisitor(event.input);
+    }
+    if (event.kind !== "agent_result" || !network) {
+      return;
+    }
+    if (event.network !== network.name) {
+      proof.recordText(event.text, "partner");
+    } else if (event.agent === network.findFrontMan()) {
+      const {bad, text} = AssistantMount.proofLine(proof.check(`${event.text} ${JSON.stringify(event.presentation || "")}`));
+      box.className = bad ? "bad" : "good";
+      box.textContent = text;
+    }
+  }
+
+  /**
+   * Word the result of a check. An answer with no amount gets no line.
+   */
+  static proofLine(found) {
+    const t = App.page.t;
+    const parts = Object.keys(t.proofFrom).filter((k) => found[k].length).map((k) => `${found[k].length} ${t.proofFrom[k]}`);
+    const bad = found.unknown.length > 0;
+    return {bad, text: [parts.length ? t.proofOk(parts.join(", ")) : "", bad ? t.proofBad(found.unknown.map(money).join(", ")) : ""].filter(Boolean).join(" ")};
   }
 
   /**
@@ -215,7 +253,7 @@ export class AssistantMount {
     if (action !== "place_demo_order") {
       return {};
     }
-    const check = App.page.checkOrder(args);
+    const check = App.page.byAgent(() => App.page.checkOrder(args));
     if (!check.ok) {
       return {refusal: check.reason};
     }

@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Mosungi, boutique d'alimentation</title>
-<meta name="claude:search" content="Site de démonstration d'une petite boutique d'alimentation à Kinshasa, en français et en anglais. On cherche des produits illustrés, on remplit un panier en francs congolais on discute avec un assistant qui propose une liste de courses, et on passe une commande fictive. Style enseigne peinte, bleu et jaune.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Boutique de démonstration : riz, fufu, pondu, huile de palme et plus.">
 <link rel="stylesheet" href="styles.css">
@@ -19,6 +18,19 @@
 </header>
 <main class="wrap">
   <div>
+  <section id="planner" aria-labelledby="plan-heading">
+    <h2 id="plan-heading" data-t="plan"></h2>
+    <p data-t="planSub"></p>
+    <form id="plan-form">
+      <label class="wide"><span data-t="dish"></span><select name="dish"></select></label>
+      <label><span data-t="people"></span><input name="people" type="number" min="1" max="30" value="6" required></label>
+      <label><span data-t="budget"></span><input name="budget" type="number" min="0" step="1" value="25000" required></label>
+      <label><span data-t="how"></span><select name="commune"></select></label>
+      <button class="go" data-t="planGo"></button>
+    </form>
+    <p class="note" data-t="planNote"></p>
+    <div id="plan" role="status"></div>
+  </section>
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading" data-t="ask"></h2>
     <p data-t="askSub"></p>
@@ -29,6 +41,7 @@
       <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
       <div data-ns-slot="settings"></div>
     </div>
+    <p id="proof" role="status"></p>
     <p class="assistant-note" data-t="askNote"></p>
   </section>
   <section>
@@ -40,6 +53,8 @@
   </div>
   <aside id="panier">
     <h2 data-t="cart"></h2>
+    <label class="limit"><span data-t="limit"></span><input id="limit" type="number" min="0" step="500" inputmode="numeric" aria-describedby="limit-hint"></label>
+    <p id="limit-hint" data-t="limitHint"></p>
     <p id="empty" data-t="empty"></p>
     <div id="receipt" tabindex="-1" hidden><h3 data-t="done"></h3><p id="thanks"></p><button class="add" data-do="again" data-t="again"></button></div>
     <ul id="lines"></ul>
@@ -64,6 +79,7 @@
 <footer><p class="wrap" data-t="demo"></p></footer>
 <a id="bar" href="#panier" hidden><span id="bar-count"></span><b data-t="see"></b><span id="bar-total"></span></a>
 <script type="module" src="script.js"></script>
+<script type="module" src="planner.js"></script>
 <script type="module" src="site.js"></script>
 </body>
 </html>

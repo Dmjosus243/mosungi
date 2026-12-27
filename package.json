@@ -7,6 +7,7 @@
     "build": "node outils/scripts/build_network.mjs mosungi/mosungi.hocon --manifest mosungi/agent-manifest.json && node outils/scripts/build_network.mjs wewa-express/wewa_express.hocon --manifest wewa-express/agent-manifest.json",
     "check": "node outils/scripts/build_network.mjs mosungi/mosungi.hocon --manifest mosungi/agent-manifest.json --check && node outils/scripts/build_network.mjs wewa-express/wewa_express.hocon --manifest wewa-express/agent-manifest.json --check",
     "test": "node --test \"mosungi/tests/*.test.mjs\"",
+    "online": "node outils/publier.mjs",
     "start": "node outils/start.mjs"
   }
 }

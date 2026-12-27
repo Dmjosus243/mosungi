@@ -188,3 +188,22 @@ body > dialog button { margin-right: 8px; }
 .assistant-review{color:var(--ink)}
 #agent-app.ns-composed-app [data-ns-slot=chat]{display:flex;flex-direction:column}
 #agent-app [data-ns-slot=chat]>.ns-chat{flex:1 1 0;height:auto;min-height:0}
+
+#planner{margin-bottom:44px}
+#planner>p{max-width:62ch}
+#plan-form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+#plan-form .wide{grid-column:1/-1}
+#plan-form input,#plan-form select{width:100%;min-height:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:8px;background:#fff}
+#plan-form .go{grid-column:1/-1}
+#plan-form .go:disabled{opacity:.6;cursor:wait}
+#planner .note{margin:10px 0 0}
+#plan:not(:empty){margin-top:16px;padding:16px 20px;border:2px solid var(--ink);border-radius:10px;display:grid;gap:8px}
+#plan li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+#plan small{display:block;color:var(--soft);font-size:14px}
+#plan b,#plan strong{white-space:nowrap}
+#plan .add{justify-self:start}
+.good{color:#12633a;font-weight:700}.bad{color:#a8210f;font-weight:700}
+#proof:not(:empty){margin-top:12px}
+.limit{display:grid;gap:4px;font-weight:600}
+#limit-hint{font-size:14px;line-height:1.35;margin:6px 0 14px}
+@media(max-width:600px){#plan-form{grid-template-columns:repeat(2,minmax(0,1fr))}#plan-form label:nth-of-type(4){grid-column:1/-1}}

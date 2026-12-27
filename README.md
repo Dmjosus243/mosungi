@@ -7,6 +7,12 @@ Built for the Open Agentic Web Challenge. *Mosungi* means "helper" in Lingala. T
 
 Both are demos: sample prices, no payment, no real delivery.
 
+## What is new here
+
+1. **One budget across two websites, with no AI key.** Pick a dish, a number of people, a budget and a commune. The shop's page reads the fare live from the delivery site through its public action bridge, then adjusts the list so that food *and* delivery fit. Pondu and fufu for 6 with 25 000 FC: with pickup, peanuts replace the smoked fish (21 000 FC); delivered to Gombe, both go and the total is 23 500 FC. The agents use the same calculation, `plan_meal`.
+2. **A limit the model cannot argue with.** The visitor sets the most the assistant may put in the basket. The page's code enforces it on every agent call, order included, whatever the prompt says.
+3. **Every amount is checked.** After each answer, plain code (`proof.js`) compares the FC amounts with what the shop's tools, the partner and the visitor really gave, and says where each came from. An amount with no source is flagged. It shows that an amount exists in a source, not that it goes with the right product.
+
 ## The agents
 
 | Agent | Site | Job | Can change something? |
@@ -26,7 +32,8 @@ Needs Node.js 22 or newer. Nothing to install.
 npm start      # shop on http://127.0.0.1:8080, delivery on http://localhost:8081
 npm test       # automatic tests, no AI key needed
 npm run build  # after a change to a .hocon or agent-manifest.json file
-npm run check  # conformance checks from the official kit
+npm run check  # are the generated files up to date?
+npm run online -- https://shop.example https://delivery.example   # makes dist/, ready to host
 ```
 
 To chat, open **AI model settings** under the conversation and connect a provider. Use a key with a low spending limit. On `localhost` and `127.0.0.1` the runtime also keeps the key in a cookie that other local pages can read: when you finish, delete the setup under **Advanced settings**, then close the tab.
@@ -34,6 +41,7 @@ To chat, open **AI model settings** under the conversation and connect a provide
 ## Files to edit
 
 - `mosungi/products.js`: products, prices, stock
+- `mosungi/recipes.js`: planned dishes and quantities per person
 - `wewa-express/fares.js`: delivery fares
 - `mosungi/mosungi.hocon`: what each agent is told
 - `mosungi/site-actions.js`: what the agents can do on the page
@@ -42,15 +50,16 @@ To chat, open **AI model settings** under the conversation and connect a provide
 
 - The visitor's messages, the catalogue and the basket go to the AI provider the visitor picks. The key never goes to the delivery site.
 - The shop never sends the name or address typed in the page's form to the assistant. In a chat order, the visitor writes them in the chat.
-- The delivery site gets only the request shown on the consent card, and its network runs on the visitor's key.
+- From the chat, the delivery site gets only the request shown on the consent card, and its network runs on the visitor's key. From the planner, it gets only the commune's name, and only when the visitor picks one.
 - Other agentic sites can read the shop's catalogue and the delivery fares, nothing else.
 
 ## Known limits
 
 - Basket changes made by the assistant are immediate and can be undone on the page. Only the order asks for confirmation.
 - Orders live in the open page: reloading it starts again.
-- Before hosting, replace `http://localhost:8081` with the delivery site's https address in `mosungi.hocon`, `agent-manifest.json` and `products.js`, then run `npm run build`.
+- Quantities per person in `recipes.js` are estimates.
+- The two sites need two different https domains. `npm run online` writes the addresses and a `_headers` file for Netlify or Cloudflare Pages.
 
 ## Credits
 
-`runtime/` and `outils/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0). One change: `check_partner.mjs` loads the runtime from `mosungi/runtime`. `site.js` and part of the styles start from its templates. Fonts: Bowlby One and Figtree (SIL OFL).
+`runtime/` and `outils/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0). Kit files this project does not use were removed; the runtime is unchanged. `site.js` and part of the styles start from its templates. Fonts: Bowlby One and Figtree (SIL OFL).
