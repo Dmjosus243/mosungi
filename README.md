@@ -17,7 +17,7 @@ Both are demos: sample prices, no payment, no real delivery.
 
 | Agent | Site | Job | Can change something? |
 | --- | --- | --- | --- |
-| `accueil` | shop | Talks to the visitor, reads the catalogue, fills the basket, asks the others | The basket |
+| `accueil` | shop | Talks to the visitor, reads the catalogue, fills the basket, asks the others | The basket, with the visitor's approval |
 | `conseiller` | shop | Turns a dish, a number of people and a budget into a list with exact totals | No |
 | `commande` | shop | Places the demo order, after a confirmation window | The order, with the visitor's approval |
 | `wewa_accueil` | delivery | Gives fares and times to the 24 communes | No |
@@ -33,10 +33,12 @@ npm start      # shop on http://127.0.0.1:8080, delivery on http://localhost:808
 npm test       # automatic tests, no AI key needed
 npm run build  # after a change to a .hocon or agent-manifest.json file
 npm run check  # are the generated files up to date?
-npm run online -- https://shop.example https://delivery.example   # makes dist/, ready to host
+npm run online -- https://shop.example https://delivery.example https://ai.example/v1   # makes dist/, ready to host
 ```
 
 To chat, open **AI model settings** under the conversation and connect a provider. Use a key with a low spending limit. On `localhost` and `127.0.0.1` the runtime also keeps the key in a cookie that other local pages can read: when you finish, delete the setup under **Advanced settings**, then close the tab.
+
+On the hosted site, visitors need no key: `serveur-ia/` is a small Cloudflare Worker that keeps the site's key on the server. Leave out the third address above to have each visitor connect their own.
 
 ## Files to edit
 
@@ -46,6 +48,8 @@ To chat, open **AI model settings** under the conversation and connect a provide
 - `mosungi/mosungi.hocon`: what each agent is told
 - `mosungi/site-actions.js`: what the agents can do on the page
 
+To host both sites, follow `MISE-EN-LIGNE.md` (in French).
+
 ## Privacy and security
 
 - The visitor's messages, the catalogue and the basket go to the AI provider the visitor picks. The key never goes to the delivery site.
@@ -53,13 +57,15 @@ To chat, open **AI model settings** under the conversation and connect a provide
 - From the chat, the delivery site gets only the request shown on the consent card, and its network runs on the visitor's key. From the planner, it gets only the commune's name, and only when the visitor picks one.
 - Other agentic sites can read the shop's catalogue and the delivery fares, nothing else.
 
+- Every change the assistant makes, to the basket or an order, first shows the visitor the site, the items and the new total.
+- `npm run online` writes a Content-Security-Policy: the page runs only its own scripts.
+
 ## Known limits
 
-- Basket changes made by the assistant are immediate and can be undone on the page. Only the order asks for confirmation.
 - Orders live in the open page: reloading it starts again.
 - Quantities per person in `recipes.js` are estimates.
 - The two sites need two different https domains. `npm run online` writes the addresses and a `_headers` file for Netlify or Cloudflare Pages.
 
 ## Credits
 
-`runtime/` and `outils/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0). Kit files this project does not use were removed; the runtime is unchanged. `site.js` and part of the styles start from its templates. Fonts: Bowlby One and Figtree (SIL OFL).
+`runtime/` and `outils/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0). Kit files this project does not use were removed; the runtime is unchanged. `check_partner.mjs` loads it from `mosungi/runtime`. `site.js` and part of the styles start from its templates. Fonts: Bowlby One and Figtree (SIL OFL).

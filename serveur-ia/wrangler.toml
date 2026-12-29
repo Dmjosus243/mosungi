@@ -1,0 +1,26 @@
+name = "mosungi-ia"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Les adresses en ligne de la boutique et du livreur, séparées par une virgule, sans / à la fin.
+ALLOWED_ORIGINS = "https://A-REMPLACER.pages.dev,https://A-REMPLACER-AUSSI.pages.dev"
+# Le fournisseur. Clé Otari d'Europe (otk_v1_eu_) : https://eu.api.otari.ai/api/v1
+LLM_URL = "https://api.otari.ai/api/v1"
+LLM_MODEL = "alibaba/qwen3.8-flash"
+MAX_TOKENS = "4000"
+
+# Un message du visiteur fait 2 à 8 appels, car les agents se parlent.
+[[ratelimits]]
+name = "PER_VISITOR"
+namespace_id = "2701"
+  [ratelimits.simple]
+  limit = 40
+  period = 60
+
+[[ratelimits]]
+name = "ALL_VISITORS"
+namespace_id = "2702"
+  [ratelimits.simple]
+  limit = 200
+  period = 60

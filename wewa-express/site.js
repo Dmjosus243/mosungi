@@ -53,6 +53,7 @@ export class AssistantMount {
         : (App.page.lang === "en" ? "Assistant connected to this page." : "L'assistant est prêt.");
       if (!needsKey) {
         AssistantMount.greet();
+        document.addEventListener("wewa:lang", AssistantMount.greet);
       }
       return booted.engine;
     } catch (error) {

@@ -15,7 +15,7 @@ const TEXT = {
     commune: "Commune", choose: "Choisir…", address: "Avenue, numéro et repère", addressHint: "Exemple : av. Kikwit 12, près de l'église",
     fee: "La livraison se paie à part, au livreur Wewa Express.", partner: "Voir ses tarifs",
     ask: "Dites ce qu'il vous faut", askSub: "Un plat, un budget, un nombre de personnes : l'assistant cherche, remplit le panier et prépare la commande avec vous.",
-    askNote: "Vos messages, le catalogue et le panier sont envoyés au fournisseur d'IA choisi dans les réglages. Rien n'est commandé sans votre accord.", order: "Passer la commande", demo: "Boutique de démonstration : aucun paiement, aucune livraison réelle. Ce que vous écrivez dans le formulaire reste dans cette page.",
+    askNote: "Vos messages, le catalogue et le panier sont envoyés au fournisseur d'IA indiqué dans les réglages. L'assistant ne change rien sans votre accord.", order: "Passer la commande", demo: "Boutique de démonstration : aucun paiement, aucune livraison réelle. Ce que vous écrivez dans le formulaire reste dans cette page.",
     done: "Commande enregistrée", thanks: (o) => `Merci ${o.name}. Numéro ${o.number}, à payer à la réception.`, again: "Nouvelle commande", see: "Voir le panier",
     less: "Retirer un", more: "Ajouter un", items: (n) => `${n} article${n > 1 ? "s" : ""}`, note: "Prix et stocks d'exemple.",
     eUnknown: "Ce produit n'existe pas.", eQty: "La quantité doit être un nombre entier.", eStock: (p, n) => n ? `Il ne reste que ${n} × ${p}.` : `${p} est épuisé.`,
@@ -35,7 +35,7 @@ const TEXT = {
     commune: "Commune (district)", choose: "Choose…", address: "Street, number and landmark", addressHint: "Example: 12 Kikwit Ave, near the church",
     fee: "Delivery is paid separately, to Wewa Express.", partner: "See their fares",
     ask: "Say what you need", askSub: "A dish, a budget, a number of people: the assistant looks it up, fills the basket and prepares the order with you.",
-    askNote: "Your messages, the catalogue and the basket go to the AI provider chosen in the settings. Nothing is ordered without your approval.", order: "Place the order", demo: "Demo shop: no payment and no real delivery. What you type in the form stays in this page.",
+    askNote: "Your messages, the catalogue and the basket go to the AI provider shown in the settings. The assistant changes nothing without your approval.", order: "Place the order", demo: "Demo shop: no payment and no real delivery. What you type in the form stays in this page.",
     done: "Order recorded", thanks: (o) => `Thank you ${o.name}. Number ${o.number}, pay on receipt.`, again: "New order", see: "View basket",
     less: "Remove one", more: "Add one", items: (n) => `${n} item${n > 1 ? "s" : ""}`, note: "Sample prices and stock.",
     eUnknown: "This product does not exist.", eQty: "The quantity must be a whole number.", eStock: (p, n) => n ? `Only ${n} × ${p} left.` : `${p} is sold out.`,
@@ -174,8 +174,9 @@ export class ShopPage {
     return {...priced, ok: complete, reason: complete ? undefined : changes.join(" "), dish, people, deliveryFee, totalWithDelivery: priced.total + deliveryFee, changes, notSoldHere: recipe.more[this.lang]};
   }
 
-  setQuantities(items) {
-    const next = new Map(this.cart);
+  /** Vérifie un changement du panier et montre le résultat, sans rien changer. */
+  checkCart(items) {
+    const next = new Map(this.cart), lines = [];
     if (new Set(items.map((i) => i.id)).size !== items.length) return this.refuse(this.t.eTwice, "items");
     for (const {id, quantity} of items) {
       const p = find(id);
@@ -183,10 +184,17 @@ export class ShopPage {
       if (!Number.isInteger(quantity) || quantity < 0) return this.refuse(this.t.eQty, "quantity");
       if (quantity > this.stock(p)) return this.refuse(this.t.eStock(this.label(p), this.stock(p)), "quantity");
       if (quantity) next.set(id, quantity); else next.delete(id);
+      lines.push({name: this.label(p), before: this.cart.get(id) || 0, quantity});
     }
     const total = [...next].reduce((s, [id, n]) => s + find(id).price * n, 0);
     if (this.overLimit(total) && total > this.cartState().total) return this.refuse(this.t.eLimit(money(this.limit)), "limit");
-    this.cart = next;
+    return {ok: true, next, lines, total};
+  }
+
+  setQuantities(items) {
+    const check = this.checkCart(items);
+    if (!check.ok) return check;
+    this.cart = check.next;
     this.version += 1;
     this.onChange();
     return {ok: true, cart: this.cartState()};

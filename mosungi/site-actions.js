@@ -18,6 +18,11 @@ const list = (min) => ({
 
 const deliveryFee = {type: "integer", minimum: 0, description: "The delivery fee the partner gave, in FC, when the budget must also cover delivery."};
 
+// Le moteur du kit ne demande l'accord du visiteur que pour les actions « irreversible ».
+// La spécification (3.1) le veut avant toute écriture : celles du panier le sont donc aussi,
+// et la page montre le site, les produits et le nouveau total avant de changer quoi que ce soit.
+const ASK_FIRST = "irreversible";
+
 const ACTIONS = [
   {
     name: "get_shop_state",
@@ -41,15 +46,15 @@ const ACTIONS = [
   },
   {
     name: "add_to_cart",
-    description: "Call it only when the visitor asks, with an id from website_get_shop_state. Adds a quantity of one product to the visible basket and keeps the rest. Returns the basket with its new version, or ok false with a reason. Does not place an order.",
-    effect: "write",
+    description: "Call it only when the visitor asks, with an id from website_get_shop_state. Adds a quantity of one product to the visible basket and keeps the rest. Returns the basket with its new version, or ok false with a reason. Does not place an order. The browser asks the visitor to confirm.",
+    effect: ASK_FIRST,
     inputSchema: {type: "object", additionalProperties: false, required: ["id", "quantity"], properties: {id, quantity: {type: "integer", minimum: 1, maximum: 99}}},
     execute: (a) => page.addItem(a.id, a.quantity),
   },
   {
     name: "set_cart_quantities",
-    description: "Call it only when the visitor asks to put a whole list in the basket, or to change or remove products. Sets the exact quantity of each listed product; 0 removes it, and products not listed stay as they are. Checks every line before changing any. Returns the basket with its new version, or ok false with a reason.",
-    effect: "write",
+    description: "Call it only when the visitor asks to put a whole list in the basket, or to change or remove products. Sets the exact quantity of each listed product; 0 removes it, and products not listed stay as they are. Checks every line before changing any. Returns the basket with its new version, or ok false with a reason. The browser asks the visitor to confirm.",
+    effect: ASK_FIRST,
     inputSchema: {type: "object", additionalProperties: false, required: ["items"], properties: {items: list(0)}},
     execute: ({items}) => page.setQuantities(items),
   },

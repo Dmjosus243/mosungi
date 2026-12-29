@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+# Les secrets ne vont jamais sur GitHub
+.env
+.env.*
+.dev.vars

@@ -27,9 +27,13 @@ export class AssistantMount {
    * leave this empty.
    */
   static get DIALOGS() {
-    return App.page.lang === "en"
+    const basket = App.page.lang === "en"
+      ? {title: "Change your basket?", sentence: "The assistant wants to make this change. Nothing is ordered.", confirm: "Change the basket", decline: "Leave it as it is"}
+      : {title: "Modifier votre panier ?", sentence: "L'assistant propose ce changement. Rien n'est commandé.", confirm: "Modifier le panier", decline: "Ne rien changer"};
+    const words = App.page.lang === "en"
       ? {place_demo_order: {title: "Place this order?", sentence: "This is a demo shop: nothing is paid or delivered.", confirm: "Place the order", decline: "Don't order"}}
       : {place_demo_order: {title: "Passer cette commande ?", sentence: "C'est une boutique de démonstration : rien n'est payé ni livré.", confirm: "Passer la commande", decline: "Ne pas commander"}};
+    return {...words, add_to_cart: basket, set_cart_quantities: basket};
   }
 
   /**
@@ -61,6 +65,8 @@ export class AssistantMount {
       document.addEventListener("mosungi:lang", say);
       if (!needsKey) {
         AssistantMount.greet();
+        // Le message d'accueil suit la langue de la page.
+        document.addEventListener("mosungi:lang", AssistantMount.greet);
       }
       return booted.engine;
     } catch (error) {
@@ -233,7 +239,8 @@ export class AssistantMount {
     }
     return {
       ...AssistantMount.DIALOGS[item.action],
-      details: details,
+      // La destination, demandée par la spécification avant toute écriture.
+      details: Object.keys(details).length ? {"Site": new URL(item.origin).host, ...details} : details,
       refusal: details.refusal,
       exact: `${item.action} on ${item.origin} (${item.effect})\n${JSON.stringify(item.arguments, null, 2)}`,
     };
@@ -250,6 +257,18 @@ export class AssistantMount {
    * :return: Details by label, {refusal: reason}, or {} when the action has none.
    */
   static reviewDetails(action, args) {
+    const en = App.page.lang === "en";
+    if (action === "add_to_cart" || action === "set_cart_quantities") {
+      const items = action === "add_to_cart" ? [{id: args.id, quantity: (App.page.cart.get(args.id) || 0) + args.quantity}] : args.items;
+      const change = App.page.byAgent(() => App.page.checkCart(items));
+      if (!change.ok) {
+        return {refusal: change.reason};
+      }
+      return {
+        ...Object.fromEntries(change.lines.map((l) => [l.name, `${l.before} → ${l.quantity}`])),
+        [en ? "New basket total" : "Nouveau total du panier"]: money(change.total),
+      };
+    }
     if (action !== "place_demo_order") {
       return {};
     }
@@ -257,7 +276,6 @@ export class AssistantMount {
     if (!check.ok) {
       return {refusal: check.reason};
     }
-    const en = App.page.lang === "en";
     const details = {
       [en ? "Items" : "Articles"]: check.items.map((l) => `${l.quantity} × ${l.name} (${money(l.lineTotal)})`).join(", "),
       "Total": money(check.total),

@@ -128,3 +128,10 @@ body > dialog button { margin-right: 8px; }
 .assistant-review{color:var(--ink)}
 #agent-app.ns-composed-app [data-ns-slot=chat]{display:flex;flex-direction:column}
 #agent-app [data-ns-slot=chat]>.ns-chat{flex:1 1 0;height:auto;min-height:0}
+
+/* Vue « Developer » : elle défile dans sa colonne, et les réglages restent sous le chat. */
+#agent-app.ns-composed-app [data-ns-slot=agents]{max-height:460px;overflow:auto}
+#agent-app.ns-composed-app[data-dev=true] .assistant-panels{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#agent-app .ns-dev{overflow-x:auto}
+#agent-app .ns-settings>summary{font-size:15px;font-weight:600;padding:12px 0;color:var(--ink)}
+@media(max-width:700px){#agent-app.ns-composed-app[data-dev=true] .assistant-panels{grid-template-columns:minmax(0,1fr)}}

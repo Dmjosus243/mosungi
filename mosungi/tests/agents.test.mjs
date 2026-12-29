@@ -99,3 +99,20 @@ test("le livreur dessert les mêmes communes que la boutique", () => {
   assert.deepEqual([...COMMUNES].sort(), [...SHOP_COMMUNES].sort());
   assert.equal(readFares({commune: "Gombe"}).fares.length, 1);
 });
+
+test("le panier ne change qu'avec l'accord du visiteur, qui voit le site et le nouveau total", async () => {
+  empty();
+  const steps = [{tool: "website_add_to_cart", args: {id: "huile", quantity: 2}}, {text: "x"}], seen = [];
+  const {calls} = await run(steps, {confirm: async (items) => { seen.push(items); return false; }});
+  assert.equal(App.page.cartState().total, 0);
+  assert.match(calls[1].messages.at(-1).content, /cancelled/);
+  const {details} = AssistantMount.dialogContent(seen[0][0]);
+  assert.equal(details.Site, "localhost:8080");
+  assert.equal(details["Huile de palme"], "0 → 2");
+  assert.match(details["Nouveau total du panier"], /11.000/);
+  await run(steps);
+  assert.equal(App.page.cartState().total, 11000);
+  App.page.limit = 5000;
+  assert.ok(AssistantMount.dialogContent({...seen[0][0], arguments: {id: "riz", quantity: 1}}).refusal);
+  App.page.limit = null;
+});
